@@ -1,4 +1,4 @@
-// ARW Sichter: Sony-RAWs ordnerweise in gut und schlecht sortieren.
+// RAW-Look: Sony-RAWs ordnerweise in gut und schlecht sortieren.
 package main
 
 import (
@@ -564,6 +564,17 @@ func openWindow(url string) error {
 	return exec.Command("/usr/bin/open", url).Run()
 }
 
+// dataDir übernimmt den Stand aus der Zeit, als die App noch "ARW Sichter" hieß.
+func dataDir(base string) string {
+	dir, old := filepath.Join(base, "RAW-Look"), filepath.Join(base, "ARW Sichter")
+	if !exists(dir) && exists(old) {
+		if err := os.Rename(old, dir); err != nil {
+			log.Print("Alter Stand nicht übernommen: ", err)
+		}
+	}
+	return dir
+}
+
 func main() {
 	port := flag.Int("port", 0, "Port (0 = frei)")
 	noOpen := flag.Bool("no-open", false, "kein Fenster öffnen")
@@ -575,9 +586,9 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		*data = filepath.Join(c, "ARW Sichter")
+		*data = dataDir(c)
 	}
-	cache, err := os.MkdirTemp("", "arw-sichter-")
+	cache, err := os.MkdirTemp("", "raw-look-")
 	if err != nil {
 		log.Fatal(err)
 	}

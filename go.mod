@@ -1,3 +1,3 @@
-module arwsichter
+module rawlook
 
 go 1.24

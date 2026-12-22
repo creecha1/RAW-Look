@@ -156,3 +156,16 @@ func TestEntwickelnAufDemMac(t *testing.T) {
 		}
 	}
 }
+
+func TestAlterStandWirdUebernommen(t *testing.T) {
+	base := t.TempDir()
+	old := store{base: filepath.Join(base, "ARW Sichter")}
+	if err := old.update("/fotos", func(x *session) { x.Votes["a.ARW"] = true }); err != nil {
+		t.Fatal(err)
+	}
+	neu := store{base: dataDir(base)}
+	x, err := neu.get("/fotos")
+	if err != nil || !x.Votes["a.ARW"] || filepath.Base(neu.base) != "RAW-Look" {
+		t.Fatal(x, err)
+	}
+}

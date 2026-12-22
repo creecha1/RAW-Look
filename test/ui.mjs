@@ -5,7 +5,7 @@ fs.mkdirSync(shoot,{recursive:true});fs.mkdirSync(bad);
 const A4=S+'/Sony ILCE-7M4 (A7M4).ARW',A3=S+'/Sony ILCE-7M3 (A7M3).arw';
 const N=mode==='flow'?6:24;for(let k=0;k<N;k++)fs.linkSync(k%6===4?A3:A4,`${shoot}/DSC${String(k+1).padStart(5,'0')}.ARW`);
 fs.writeFileSync(shoot+'/DSC00002.JPG','paar');fs.writeFileSync(shoot+'/._DSC00001.ARW','x');
-const p=spawn(T+'/bin/sichter',['-no-open','-data',W+'/data'],{env:{...process.env,ARW_SIPS:T+'/bin/sips'}});let exited=false;p.on('exit',()=>exited=true);
+const p=spawn(T+'/bin/raw-look',['-no-open','-data',W+'/data'],{env:{...process.env,ARW_SIPS:T+'/bin/sips'}});let exited=false;p.on('exit',()=>exited=true);
 const url=await new Promise(r=>p.stdout.once('data',d=>r(String(d).trim())));
 const b=await chromium.launch(),pg=await b.newPage({viewport:{width:1512,height:900},deviceScaleFactor:2});
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>m.type()==='error'&&!m.text().includes('400 (Bad')&&errs.push(m.text()));pg.on('dialog',d=>{errs.push(d.message());d.dismiss()});

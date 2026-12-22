@@ -29,12 +29,12 @@ jobs:
       - name: Bauen
         run: |
           ./build.sh
-          codesign --verify --deep --strict --verbose=2 "build/ARW Sichter.app"
-          mkdir build/dmg && cp -R "build/ARW Sichter.app" build/dmg/ && ln -s /Applications build/dmg/Programme
-          hdiutil create -volname "ARW Sichter" -srcfolder build/dmg -format UDZO -ov build/ARW-Sichter.dmg
+          codesign --verify --deep --strict --verbose=2 "build/RAW-Look.app"
+          mkdir build/dmg && cp -R "build/RAW-Look.app" build/dmg/ && ln -s /Applications build/dmg/Programme
+          hdiutil create -volname "RAW-Look" -srcfolder build/dmg -format UDZO -ov build/RAW-Look.dmg
       - name: Fertige App starten
         run: |
-          "build/ARW Sichter.app/Contents/MacOS/arw-sichter" -no-open -data "$RUNNER_TEMP/data" > url.txt & pid=$!
+          "build/RAW-Look.app/Contents/MacOS/raw-look" -no-open -data "$RUNNER_TEMP/data" > url.txt & pid=$!
           for i in $(seq 20); do test -s url.txt && break; sleep 0.5; done
           curl -fsS "$(cat url.txt)" | grep -q "Welchen Ordner sichten"
           kill $pid
@@ -45,5 +45,5 @@ jobs:
         run: |
           v="v$(plutil -extract CFBundleShortVersionString raw Info.plist)"
           if gh release view "$v" >/dev/null 2>&1; then echo "$v gibt es schon"; exit 0; fi
-          gh release create "$v" build/ARW-Sichter.dmg build/ARW-Sichter.zip --target "$GITHUB_SHA" --title "ARW Sichter $v" \
+          gh release create "$v" build/RAW-Look.dmg build/RAW-Look.zip --target "$GITHUB_SHA" --title "RAW-Look $v" \
             --notes "Installation: siehe [README](https://github.com/$GITHUB_REPOSITORY#installieren). Benötigt macOS 13 oder neuer, Apple Silicon oder Intel."

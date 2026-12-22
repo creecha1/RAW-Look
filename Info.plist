@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>ARW Sichter</string>
+<key>CFBundleDisplayName</key><string>ARW Sichter</string>
+<key>CFBundleIdentifier</key><string>local.arw-sichter</string>
+<key>CFBundleExecutable</key><string>arw-sichter</string>
+<key>CFBundleIconFile</key><string>icon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.1</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSRemovableVolumesUsageDescription</key><string>Zum Lesen und Verschieben der Fotos auf deiner SSD.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Zum Lesen und Verschieben von Fotos in diesem Ordner.</string>
+<key>NSDesktopFolderUsageDescription</key><string>Zum Lesen und Verschieben von Fotos in diesem Ordner.</string>
+<key>NSDownloadsFolderUsageDescription</key><string>Zum Lesen und Verschieben von Fotos in diesem Ordner.</string>
+<key>NSNetworkVolumesUsageDescription</key><string>Zum Lesen und Verschieben von Fotos auf Netzlaufwerken.</string>
+</dict></plist>

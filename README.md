@@ -4,11 +4,20 @@
 wischen, Schärfe bei 100 % prüfen, schlechte Bilder in einen Ordner nach Wahl verschieben.
 
 ## Installieren
-1. [Go](https://go.dev/dl/) installieren und im Projektordner `./build.sh` ausführen.
-   Die App liegt danach in `build/`. **ARW Sichter** in den Ordner Programme ziehen.
-2. Die App öffnen. Falls macOS sie blockiert, liegt das daran, dass sie nicht bei Apple registriert ist.
-3. Dann Systemeinstellungen > Datenschutz & Sicherheit > ganz unten **Dennoch öffnen**.
-4. Den Zugriff auf Wechselmedien erlauben, sonst sieht die App die SSD nicht.
+**Am einfachsten:** Programm **Terminal** öffnen, diese Zeile einfügen, Eingabetaste drücken:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/creecha1/RAW-Look/main/install.sh | sh
+```
+
+Die App landet in „Programme“ und startet. Dieselbe Zeile holt später auch die neueste Version.
+
+**Ohne Terminal:**
+1. [ARW-Sichter.dmg laden](https://github.com/creecha1/RAW-Look/releases/latest/download/ARW-Sichter.dmg), öffnen und **ARW Sichter** auf „Programme“ ziehen.
+2. Die App öffnen. macOS blockiert sie beim ersten Mal, weil sie nicht bei Apple registriert ist.
+3. Systemeinstellungen > Datenschutz & Sicherheit > ganz unten **Dennoch öffnen**.
+
+Fragt macOS nach dem Zugriff auf Wechselmedien, erlauben. Sonst sieht die App die SSD nicht.
 
 Benötigt macOS 13 oder neuer. Die Oberfläche läuft in Chrome, Edge oder Brave als eigenes
 Fenster, sonst im Standardbrowser. Es wird nichts ins Internet übertragen.
@@ -24,3 +33,4 @@ Fenster, sonst im Standardbrowser. Es wird nichts ins Internet übertragen.
 Die App ist ein Go-Programm ohne weitere Pakete, die Oberfläche steckt in `ui.html`.
 
 `go test ./...` (mit `ARW_SAMPLES=/ordner` auch gegen echte Dateien), `./build.sh` baut die App.
+Nur dafür wird [Go](https://go.dev/dl/) gebraucht. Eine neue Versionsnummer in `Info.plist` erzeugt beim Push auf `main` ein neues Release.

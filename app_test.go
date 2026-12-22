@@ -2,11 +2,14 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"image/jpeg"
 	"os"
 	"path/filepath"
+	"runtime"
 	"syscall"
 	"testing"
+	"time"
 )
 
 // ARW_SAMPLES zeigt auf einen Ordner mit echten ARW-Dateien.
@@ -116,5 +119,40 @@ func TestFehlerLaesstAllesLiegen(t *testing.T) {
 	}
 	if !exists(filepath.Join(a, "x.ARW")) || exists(filepath.Join(z, "x.ARW")) {
 		t.Fatal("ARW wurde nicht zurückgelegt")
+	}
+}
+
+// Prüft auf dem Mac, dass das eingebaute sips die ARW voll auflöst und richtig dreht.
+func TestEntwickelnAufDemMac(t *testing.T) {
+	dir := os.Getenv("ARW_SAMPLES")
+	if dir == "" || runtime.GOOS != "darwin" {
+		t.Skip("nur auf dem Mac mit ARW_SAMPLES")
+	}
+	names, err := listARW(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := newServer(t.TempDir(), t.TempDir(), "/usr/bin/sips")
+	for _, n := range names {
+		p := filepath.Join(dir, n)
+		i, err := readRaw(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		start := time.Now()
+		b, err := s.develop(context.Background(), p, i)
+		if err != nil {
+			t.Errorf("%s: %v", n, err)
+			continue
+		}
+		w, h, ok := jpegSize(bytes.NewReader(b), 0, int64(len(b)))
+		injected := bytes.HasPrefix(b[4:], []byte("\x00\x22Exif"))
+		t.Logf("%s: %dx%d in %v, Drehung ergänzt: %v", n, w, h, time.Since(start), injected)
+		if !ok || max(w, h) < i.W*95/100 {
+			t.Errorf("%s: nicht in voller Größe", n)
+		}
+		if i.Orientation >= 5 && w > h && !injected {
+			t.Errorf("%s: falsch gedreht", n)
+		}
 	}
 }

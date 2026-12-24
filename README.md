@@ -1,7 +1,8 @@
 # RAW-Look
 
 **RAW-Look** ist eine Mac-App zum schnellen Sichten von Sony-ARW-Dateien: ordnerweise gut oder schlecht
-wischen, Schärfe bei 100 % prüfen, schlechte Bilder in einen Ordner nach Wahl verschieben.
+wischen, Schärfe bei 100 % prüfen, schlechte Bilder mit einem Klick in den Unterordner
+„aussortiert“ oder in einen Ordner nach Wahl verschieben.
 
 ## Installieren
 **Am einfachsten:** Programm **Terminal** öffnen, diese Zeile einfügen, Eingabetaste drücken:

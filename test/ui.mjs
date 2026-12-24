@@ -28,6 +28,13 @@ try{
   await wait(()=>!sum.hidden);assert.equal(await txt('#sumh'),'4 schlecht, 2 gut');
   await pg.click('#grid button:nth-child(1)');await wait(()=>document.getElementById('extxt').textContent.includes('(1)')&&move.textContent.startsWith('3'));
   await pg.waitForTimeout(800);await shot('abschluss');
+  // Ein Klick: Unterordner "aussortiert", danach alles wieder zurück
+  await pg.click('#quick');await wait(()=>/aussortiert$/.test(sumh.textContent));
+  assert.deepEqual(fs.readdirSync(shoot+'/aussortiert').sort(),['DSC00002.ARW','DSC00002.JPG','DSC00004.ARW','DSC00005.ARW']);await shot('fertig');
+  await pg.click('#other');await pg.fill('#path',W+'/SSD');await pg.click('#pathform button');await wait(()=>!subs.hidden);
+  assert.equal(await pg.locator('#sublist button').count(),1);await pg.click('#sublist button');await wait(()=>!sum.hidden);
+  await pg.click('#undomove');await wait(()=>/zurückgelegt$/.test(sumh.textContent));assert(!fs.existsSync(shoot+'/aussortiert'));console.log('ok Aussortieren mit einem Klick');
+  await pg.click('#more summary');await shot('anderer');
   await pg.click('#move');assert.match(await txt('#sumerr'),/Zielordner/);
   await pg.fill('#dest',shoot);await pg.click('#move');await wait(()=>/Fotoordner selbst/.test(sumerr.textContent));
   await pg.fill('#dest',bad);await pg.click('#move');await wait(()=>/verschoben$/.test(sumh.textContent));
@@ -44,12 +51,18 @@ try{
   assert(await pg.evaluate(x=>zoom&&zoom.x>x,z.z.x));console.log('ok 100 % am Fokuspunkt, Schieben');
   await pg.keyboard.press(' ');assert(await pg.evaluate(()=>!zoom));
   await pg.mouse.click(300,300);assert(await pg.evaluate(()=>zoom));await pg.keyboard.press('Escape');
-  // Wischen mit Nachlauf: genau eine Bewertung je Wisch
-  const swipe=async s=>{for(const d of [10,30,45,40,30,22,16,11,8,5,3,2,1]){await pg.mouse.wheel(s*d,0);await pg.waitForTimeout(12)}};
+  // Wischen mit Nachlauf: genau eine Bewertung je Wisch (mal 2: Playwright teilt durch deviceScaleFactor)
+  const swipe=async(s,ds=[10,30,45,60,50,40,30,22,16,11,8,5,3,2,1])=>{for(const d of ds){await pg.mouse.wheel(s*d*2,0);await pg.waitForTimeout(12)}};
   await swipe(-1);assert.equal(await name(),'DSC00002.ARW');await swipe(1);assert.equal(await name(),'DSC00003.ARW');
   await swipe(-1);assert.equal(await name(),'DSC00004.ARW');
   assert.deepEqual(await pg.evaluate(()=>votes),{'DSC00001.ARW':true,'DSC00002.ARW':false,'DSC00003.ARW':true});console.log('ok Wischen links/rechts');
-  await pg.mouse.move(800,400);await pg.mouse.down();await pg.mouse.move(700,400,{steps:3});await pg.waitForTimeout(80);await shot('wisch');assert(await pg.evaluate(()=>drag===-100&&+sb.style.opacity===1),'Ziehen nicht sichtbar');await pg.mouse.move(600,400);await pg.mouse.up();assert.equal(await name(),'DSC00005.ARW');
+  // Zu kurz: keine Bewertung. Lang, kräftig, mit zittrigem Nachlauf: genau eine.
+  const count=()=>pg.evaluate(()=>Object.keys(votes).length);
+  await pg.waitForTimeout(300);await swipe(1,[10,25,40,35,20,8,2]);await pg.waitForTimeout(250);assert.equal(await count(),3,'kurz');
+  assert.equal(await pg.evaluate(()=>drag),0);
+  await swipe(1,[20,60,90,120,110,95,120,80,60,75,50,30,38,20,12,18,7,13,5,9,3,4,1]);await pg.waitForTimeout(250);assert.equal(await count(),4,'lang');
+  await pg.keyboard.press('z');assert.equal(await name(),'DSC00004.ARW');console.log('ok ein Wisch, ein Bild');
+  await pg.mouse.move(800,400);await pg.mouse.down();await pg.mouse.move(700,400,{steps:3});await pg.waitForTimeout(80);await shot('wisch');assert(await pg.evaluate(()=>drag===-100&&+sb.style.opacity>.5),'Ziehen nicht sichtbar');await pg.mouse.move(560,400);await pg.mouse.up();assert.equal(await name(),'DSC00005.ARW');
   // Hochformat, kleine Vorschau -> Entwicklung
   await wait(()=>cache.get(files[i])?.st.m===2&&cache.get(files[i]).meta);await pg.waitForTimeout(200);await pg.keyboard.press('f');await shot('hoch');
   assert(await pg.evaluate(()=>{const c=cache.get(files[i]);return c.meta.h>c.meta.w&&c.m.naturalHeight>c.m.naturalWidth}));

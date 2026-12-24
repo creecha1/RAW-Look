@@ -16,6 +16,9 @@ import (
 	"time"
 )
 
+// rejectDir ist der Unterordner, in den schlechte Bilder mit einem Klick wandern.
+const rejectDir = "aussortiert"
+
 func isARW(name string) bool {
 	return !strings.HasPrefix(name, ".") && strings.EqualFold(filepath.Ext(name), ".arw")
 }
@@ -59,7 +62,7 @@ func findSubdirs(root string, limit time.Duration) (out []subdir, complete bool)
 		}
 		n := 0
 		for _, e := range es {
-			if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
+			if e.IsDir() && !strings.HasPrefix(e.Name(), ".") && !strings.EqualFold(e.Name(), rejectDir) {
 				queue = append(queue, filepath.Join(d, e.Name()))
 			} else if isARW(e.Name()) {
 				n++

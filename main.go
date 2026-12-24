@@ -458,7 +458,7 @@ func stream(w http.ResponseWriter) func(any) {
 
 func (s *server) move(w http.ResponseWriter, r *http.Request) {
 	in, ok := body[struct {
-		Dir, Dest string
+		Dir, Dest string // Dest leer = Unterordner "aussortiert"
 		Extras    bool
 	}](w, r)
 	if !ok {
@@ -468,8 +468,23 @@ func (s *server) move(w http.ResponseWriter, r *http.Request) {
 	defer s.busy.Add(-1)
 	s.moveMu.Lock()
 	defer s.moveMu.Unlock()
-	dest := filepath.Clean(in.Dest)
+	s.mu.Lock()
+	_, opened := s.open[in.Dir]
+	s.mu.Unlock()
+	if !opened {
+		fail(w, 404, errors.New("Ordner ist nicht geöffnet"))
+		return
+	}
 	a, errA := os.Stat(in.Dir)
+	dest := filepath.Clean(in.Dest)
+	if in.Dest == "" && errA == nil {
+		dest = filepath.Join(in.Dir, rejectDir)
+		if err := os.Mkdir(dest, 0o755); err != nil && !errors.Is(err, os.ErrExist) {
+			fail(w, 500, fmt.Errorf("Unterordner „%s“ lässt sich nicht anlegen: %w", rejectDir, err))
+			return
+		}
+		defer os.Remove(dest) // gelingt nur, wenn er leer geblieben ist
+	}
 	b, errB := os.Stat(dest)
 	switch {
 	case errA != nil:
@@ -547,6 +562,7 @@ func (s *server) undo(w http.ResponseWriter, r *http.Request) {
 	}); err != nil {
 		failed = append(failed, err.Error())
 	}
+	os.Remove(filepath.Join(in.Dir, rejectDir)) // nur falls jetzt leer
 	send(map[string]any{"finished": true, "moved": len(back), "failed": failed})
 }
 
